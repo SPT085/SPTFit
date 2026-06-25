@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitFitness Brasil</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#166534',
+                        secondary: '#15803d',
+                        light: '#f0fdf4',
+                        dark: '#14532d'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .tab-active {
+                @apply bg-primary text-white border-t-2 border-primary;
+            }
+            .card {
+                @apply bg-white rounded-xl shadow-md p-4 mb-4;
+            }
+            .input-field {
+                @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50;
+            }
+            .btn {
+                @apply w-full py-2 px-4 rounded-lg font-medium transition-all;
+            }
+            .btn-primary {
+                @apply bg-primary hover:bg-dark text-white;
+            }
+            .btn-secondary {
+                @apply bg-gray-100 hover:bg-gray-200 text-gray-800;
+            }
+        }
+        body {
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+<body class="max-w-md mx-auto bg-white min-h-screen shadow-lg">
+
+    <!-- Cabeçalho -->
+    <header class="bg-primary text-white p-4 text-center">
+        <h1 class="text-xl font-bold">FitFitness Brasil</h1>
+        <p class="text-sm opacity-90">Seu guia completo de saúde e forma</p>
+    </header>
+
+    <!-- Abas de Navegação -->
+    <div class="flex border-b border-gray-200 bg-gray-50">
+        <button id="tab-calc" class="tab-active flex-1 py-3 text-sm font-medium">Calculadora</button>
+        <button id="tab-alim" class="flex-1 py-3 text-sm font-medium">Alimentação</button>
+        <button id="tab-exer" class="flex-1 py-3 text-sm font-medium">Exercícios</button>
+        <button id="tab-evol" class="flex-1 py-3 text-sm font-medium">Evolução</button>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <main class="p-4">
+
+        <!-- Aba Calculadora -->
+        <section id="content-calc" class="block">
+            <div class="card">
+                <h2 class="text-lg font-semibold text-gray-800 mb-3">Seus Dados</h2>
+                <div class="space-y-3">
+                    <div>
+                        <label class="text-sm text-gray-600">Nome</label>
+                        <input type="text" id="nome" class="input-field" placeholder="Ex: João">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-sm text-gray-600">Peso (kg)</label>
+                            <input type="number" step="0.1" id="peso" class="input-field" placeholder="Ex: 70">
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-600">Altura (m)</label>
+                            <input type="number" step="0.01" id="altura" class="input-field" placeholder="Ex: 1.75">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-sm text-gray-600">Idade</label>
+                            <input type="number" id="idade" class="input-field" placeholder="Ex: 28">
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-600">Sexo</label>
+                            <select id="sexo" class="input-field">
+                                <option value="M">Masculino</option>
+                                <option value="F">Feminino</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-sm text-gray-600">Objetivo</label>
+                        <select id="objetivo" class="input-field">
+                            <option value="emagrecer">Emagrecer / Perder Gordura</option>
+                            <option value="manter">Manter Peso e Definir</option>
+                            <option value="massa">Ganhar Massa Muscular</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-sm text-gray-600">Dias de exercício por semana</label>
+                        <select id="dias" class="input-field">
+                            <option value="1">1 dia</option>
+                            <option value="2">2 dias</option>
+                            <option value="3">3 dias</option>
+                            <option value="4">4 dias</option>
+                            <option value="5">5 dias</option>
+                            <option value="6">6 dias</option>
+                            <option value="7">7 dias</option>
+                        </select>
+                    </div>
+                    <button onclick="calcularDados()" class="btn btn-primary mt-2">Calcular e Salvar</button>
+                </div>
+            </div>
+
+            <div id="resultado" class="card hidden">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Diagnóstico</h3>
+                <p id="imcResultado" class="mb-2"></p>
+                <p id="tmbResultado" class="mb-2"></p>
+                <p id="caloriasResultado" class="font-medium text-primary"></p>
+            </div>
+        </section>
+
+        <!-- Aba Alimentação -->
+        <section id="content-alim" class="hidden">
+            <div id="alimentacaoVazia" class="card text-center py-8">
+                <i class="fa fa-cutlery text-4xl text-gray-300 mb-3"></i>
+                <p class="text-gray-500">Preencha seus dados na aba "Calculadora" para ver seu plano alimentar.</p>
+            </div>
+            <div id="alimentacaoPlano" class="card hidden">
+                <h2 class="text-lg font-semibold text-gray-800 mb-3">Plano Alimentar Semanal</h2>
+                <p class="text-sm text-gray-600 mb-4">Baseado nas diretrizes do Conselho Federal de Nutricionistas (CFN)</p>
+                <div id="planoAlimentar"></div>
+            </div>
+        </section>
+
+        <!-- Aba Exercícios -->
+        <section id="content-exer" class="hidden">
+            <div id="exerciciosVazio" class="card text-center py-8">
+                <i class="fa fa-dumbbell text-4xl text-gray-300 mb-3"></i>
+                <p class="text-gray-500">Preencha seus dados na aba "Calculadora" para ver sua rotina de treinos.</p>
+            </div>
+            <div id="exerciciosPlano" class="card hidden">
+                <h2 class="text-lg font-semibold text-gray-800 mb-3">Rotina de Treinos Semanal</h2>
+                <p class="text-sm text-gray-600 mb-4">Alinhada com as orientações de educadores físicos do Brasil</p>
+                <div id="planoTreinos"></div>
+            </div>
+        </section>
+
+        <!-- Aba Evolução -->
+        <section id="content-evol" class="hidden">
+            <div id="evolucaoVazia" class="card text-center py-8">
+                <i class="fa fa-line-chart text-4xl text-gray-300 mb-3"></i>
+                <p class="text-gray-500">Primeiro preencha seus dados iniciais. Depois registre suas medidas para acompanhar a evolução.</p>
+            </div>
+            <div id="evolucaoAtiva" class="hidden">
+                <div class="card">
+                    <h3 class="text-md font-semibold mb-3">Registrar Medidas</h3>
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <div><label class="text-xs text-gray-600">Data</label><input type="date" id="medData" class="input-field"></div>
+                        <div><label class="text-xs text-gray-600">Peso (kg)</label><input type="number" step="0.1" id="medPeso" class="input-field"></div>
+                        <div><label class="text-xs text-gray-600">Bíceps (cm)</label><input type="number" step="0.1" id="medBiceps" class="input-field"></div>
+                        <div><label class="text-xs text-gray-600">Antebraço (cm)</label><input type="number" step="0.1" id="medAntebraco" class="input-field"></div>
+                        <div><label class="text-xs text-gray-600">Peitoral/Tórax (cm)</label><input type="number" step="0.1" id="medPeitoral" class="input-field"></div>
+                        <div><label class="text-xs text-gray-600">Ombros (cm)</label><input type="number" step="0.1" id="medOmbros" class="input-field"></div>
+                        <div><label class="text-xs text-gray-600">Coxa (cm)</label><input type="number" step="0.1" id="medCoxa" class="input-field"></div>
+                        <div><label class="text-xs text-gray-600">Panturrilha (cm)</label><input type="number" step="0.1" id="medPanturrilha" class="input-field"></div>
+                    </div>
+                    <button onclick="salvarMedidas()" class="btn btn-primary">Salvar Medidas</button>
+                </div>
+
+                <div class="card">
+                    <h3 class="text-md font-semibold mb-3">Evolução do Peso</h3>
+                    <canvas id="graficoPeso" height="200"></canvas>
+                </div>
+
+                <div class="card">
+                    <h3 class="text-md font-semibold mb-3">Evolução dos Músculos</h3>
+                    <canvas id="graficoMedidas" height="200"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center text-xs text-gray-500 p-4">
+        © 2026 FitFitness Brasil | Dados baseados em diretrizes do CFN e CREF
+    </footer>
+
+    <script>
+        // Troca de abas
+        const tabs = document.querySelectorAll('button[id^="tab-"]');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('button[id^="tab-"]').forEach(t => t.classList.remove('tab-active'));
+                tab.classList.add('tab-active');
+                document.querySelectorAll('section[id^="content-"]').forEach(sec => sec.classList.add('hidden'));
+                document.getElementById('content-' + tab.id.replace('tab-', '')).classList.remove('hidden');
+                if(tab.id === 'tab-evol') carregarGraficos();
+            });
+        });
+
+        // Cálculos baseados em fórmulas usadas no Brasil
+        function calcularDados() {
+            const nome = document.getElementById('nome').value.trim();
+            const peso = parseFloat(document.getElementById('peso').value);
+            const altura = parseFloat(document.getElementById('altura').value);
+            const idade = parseInt(document.getElementById('idade').value);
+            const sexo = document.getElementById('sexo').value;
+            const objetivo = document.getElementById('objetivo').value;
+            const dias = parseInt(document.getElementById('dias').value);
+
+            if(!nome || !peso || !altura || !idade || !sexo) {
+                alert('Preencha todos os campos corretamente!');
+                return;
+            }
+
+            // Cálculo IMC
+            const imc = peso / (altura * altura);
+            let classificacaoIMC = '';
+            if(imc < 18.5) classificacaoIMC = 'Abaixo do peso / Magreza';
+            else if(imc < 25) classificacaoIMC = 'Peso Adequado / Ideal';
+            else if(imc < 30) classificacaoIMC = 'Sobrepeso';
+            else if(imc < 35) classificacaoIMC = 'Obesidade Grau I';
+            else if(imc < 40) classificacaoIMC = 'Obesidade Grau II';
+            else classificacaoIMC = 'Obesidade Grau III';
+
+            // TMB - Fórmula Mifflin-St Jeor (aceita nacionalmente)
+            let tmb;
+            if(sexo === 'M') tmb = (10 * peso) + (6.25 * altura * 100) - (5 * idade) + 5;
+            else tmb = (10 * peso) + (6.25 * altura * 100) - (5 * idade) - 161;
+
+            // Fator de atividade
+            let fatorAtividade;
+            if(dias === 1) fatorAtividade = 1.2;
+            else if(dias <= 3) fatorAtividade = 1.375;
+            else if(dias <= 5) fatorAtividade = 1.55;
+            else if(dias <= 6) fatorAtividade = 1.725;
+            else fatorAtividade = 1.9;
+
+            let gastoTotal = tmb * fatorAtividade;
+            let caloriasObjetivo;
+
+            if(objetivo === 'emagrecer') caloriasObjetivo = Math.round(gastoTotal * 0.85);
+            else if(objetivo === 'massa') caloriasObjetivo = Math.round(gastoTotal * 1.15);
+            else caloriasObjetivo = Math.round(gastoTotal);
+
+            // Exibir resultados
+            document.getElementById('resultado').classList.remove('hidden');
+            document.getElementById('imcResultado').innerHTML = `<strong>IMC:</strong> ${imc.toFixed(2)} - ${classificacaoIMC}`;
+            document.getElementById('tmbResultado').innerHTML = `<strong>Taxa Metabólica Basal:</strong> ${Math.round(tmb)} kcal/dia`;
+            document.getElementById('caloriasResultado').innerHTML = `<strong>Calorias diárias recomendadas:</strong> ${caloriasObjetivo} kcal`;
+
+            // Salvar dados principais
+            const dadosUsuario = { nome, peso, altura, idade, sexo, objetivo, dias, imc, tmb, calorias: caloriasObjetivo };
+            localStorage.setItem('fitUsuario', JSON.stringify(dadosUsuario));
+
+            // Gerar planos
+            gerarPlanoAlimentar(objetivo, caloriasObjetivo);
+            gerarPlanoTreinos(dias, objetivo);
+
+            document.getElementById('alimentacaoVazia').classList.add('hidden');
+            document.getElementById('alimentacaoPlano').classList.remove('hidden');
+            document.getElementById('exerciciosVazio').classList.add('hidden');
+            document.getElementById('exerciciosPlano').classList.remove('hidden');
+            document.getElementById('evolucaoVazia').classList.add('hidden');
+            document.getElementById('evolucaoAtiva').classList.remove('hidden');
+        }
+
+        // Gerar plano alimentar conforme objetivo
+        function gerarPlanoAlimentar(objetivo, calorias) {
+            const planos = {
+                emagrecer: {
+                    desc: "Foco em proteínas magras, fibras e baixo índice glicêmico para saciedade e perda de gordura.",
+                    cardapio: {
+                        Segunda: "Café: Café/chá sem açúcar + 1 ovo + 1 fatia de pão integral | Almoço: Arroz integral, feijão, peito de frango grelhado, salada de folhas e legumes | Lanche: Fruta + iogurte natural | Jantar: Peixe assado + abobrinha refogada",
+                        Terça: "Café: Aveia em flocos com leite desnatado + maçã | Almoço: Batata-doce, feijão, carne moída magra, salada de tomate e pepino | Lanche: Castanhas (1 porção pequena) | Jantar: Salmão grelhado + brócolis cozido",
+                        Quarta: "Café: Pão integral com queijo branco + suco de fruta natural | Almoço: Macarrão integral, frango desfiado, salada de agrião | Lanche: Banana + pasta de amendoim | Jantar: Omelete com espinafre + salada verde",
+                        Quinta: "Café: Iogurte natural + granola sem açúcar | Almoço: Arroz integral, feijão, carne de sol magra, salada de alface e cenoura | Lanche: Laranja + biscoito integral | Jantar: Frango assado + chuchu refogado",
+                        Sexta: "Café: 2 ovos mexidos + torrada integral | Almoço: Feijão carioca, arroz, peixe branco, salada de rúcula | Lanche: Mamão + sementes de linhaça | Jantar: Legumes cozidos + queijo minas fresco",
+                        Sábado: "Café: Vitamina de fruta com aveia | Almoço: Estrogonofe de frango magro + arroz integral | Lanche: Melão + iogurte | Jantar: Salada de atum com folhas verdes",
+                        Domingo: "Café: Pão integral com presunto magro + café | Almoço: Churrasco magro (filé mignon, frango) + saladas variadas | Lanche: Fruta da época | Jantar: Sopa de legumes com carne magra"
+                    }
+                },
+                manter: {
+                    desc: "Equilíbrio entre nutrientes para manter o peso e melhorar a definição corporal.",
+                    cardapio: {
+                        Segunda: "Café: Leite + café + 2 ovos + pão integral | Almoço: Arroz, feijão, frango grelhado, salada de alface, tomate e vagem | Lanche: Fruta + queijo branco | Jantar: Peixe assado + salada de legumes",
+                        Terça: "Café: Aveia com leite + banana | Almoço: Batata, feijão, carne bovina magra, salada de brócolis | Lanche: Iogurte + castanhas | Jantar: Frango cozido + abobrinha",
+                        Quarta: "Café: Pão integral com ovo mexido | Almoço: Macarrão + molho de tomate + frango desfiado | Lanche: Vitamina de fruta | Jantar: Omelete com queijo + salada verde",
+                        Quinta: "Café: Queijo minas + pão integral + suco natural | Almoço: Arroz, feijão, peixe, salada de cenoura e beterraba | Lanche: Fruta + biscoito integral | Jantar: Sopa de legumes com carne",
+                        Sexta: "Café: Iogurte + granola | Almoço: Feijão, arroz, frango assado, salada de agrião | Lanche: Pasta de amendoim com maçã | Jantar: Salada de grão-de-bico com atum",
+                        Sábado: "Café: Torrada + ovo + café | Almoço: Lasanha de legumes e frango | Lanche: Melancia + iogurte | Jantar: Peixe grelhado + salada de folhas",
+                        Domingo: "Café: Leite com café + pão com presunto | Almoço: Feijoada leve (menos gordura) + saladas | Lanche: Fruta | Jantar: Legumes refogados + ovo cozido"
+                    }
+                },
+                massa: {
+                    desc: "Aporte maior de proteínas e carboidratos complexos para ganho de massa muscular saudável.",
+                    cardapio: {
+                        Segunda: "Café: Leite integral + aveia + 3 ovos + pão integral | Almoço: Arroz, feijão, filé de frango, batata inglesa, salada | Lanche: Vitamina com fruta, aveia e pasta de amendoim | Jantar: Carne bovina magra + macarrão integral",
+                        Terça: "Café: Iogurte + granola + banana + castanhas | Almoço: Arroz, feijão, peixe, mandioca cozida, salada | Lanche: Pão integral com queijo e presunto | Jantar: Frango assado + purê de batata",
+                        Quarta: "Café: 3 ovos + pão integral + suco de fruta | Almoço: Macarrão, carne moída, feijão, salada de legumes | Lanche: Leite + aveia + fruta | Jantar: Peixe branco + arroz integral",
+                        Quinta: "Café: Queijo minas + pão integral + café com leite | Almoço: Arroz, feijão, carne de porco magra, salada | Lanche: Vitamina com aveia e pasta de amendoim | Jantar: Omelete com 3 ovos + legumes",
+                        Sexta: "Café: Leite integral + aveia + maçã | Almoço: Feijão, arroz, frango grelhado, batata-doce | Lanche: Iogurte + granola + fruta | Jantar: Salmão + arroz integral + brócolis",
+                        Sábado: "Café: Pão integral com ovo e queijo + suco | Almoço: Churrasco magro + arroz, feijão e saladas | Lanche: Leite + pasta de amendoim | Jantar: Sopa de legumes com carne e macarrão",
+                        Domingo: "Café: Aveia + leite + fruta + castanhas | Almoço: Feijoada completa com menos gordura | Lanche: Vitamina energética | Jantar: Frango cozido + purê de mandioca"
+                    }
+                }
+            };
+
+            const plano = planos[objetivo];
+            let html = `<p class="text-sm mb-3">Meta diária: <strong>${calor
